@@ -13,6 +13,11 @@ Transportation · Pets · Apartment Care. Print prints the open tab.
 - `door.css` — Door Access tab styles, scoped from the Door Devices site's
   `site.css` and `how-to.html`.
 - `app.js` — tabs, print, copy buttons, and the Door Devices map/photo viewer.
+- `docs/` — the document behind each tab (Download and Print use these):
+  Resident Guide (all), Emergency Contacts, How to Use DOOR, Packages & Trash
+  (Bundle + Trash Policies), Internet (Quantum Fiber), Transportation (BCycle +
+  RTD EcoPass), Pets (PetScreening), Apartment Care Tips; plus the maintenance
+  request QR code (`maintenance-request-qr.png`).
 - `icons/`, `manifest.webmanifest` — R logo (tab icon, home screen).
 
 ## Door Access

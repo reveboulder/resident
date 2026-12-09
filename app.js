@@ -172,6 +172,19 @@ function show(id, focus) {
   if (id !== 'door' && typeof DoorMap !== 'undefined') DoorMap.close();
   if (focus) window.scrollTo({ top: 0 });
 }
+// Print the PDF itself: load it in a hidden frame and open the print dialog;
+// where the browser won't print a PDF from a frame (some phones), open it.
+function printDoc(src) {
+  let f = document.getElementById('printFrame');
+  if (f) f.remove();
+  f = document.createElement('iframe');
+  f.id = 'printFrame'; f.title = 'Print'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;';
+  const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (mobile) { window.open(src, '_blank', 'noopener'); return; }
+  f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (x) { window.open(src, '_blank', 'noopener'); } };
+  f.src = src;
+  document.body.appendChild(f);
+}
 window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
 document.addEventListener('click', e => {
   const cp = e.target.closest('[data-copy]');
@@ -180,7 +193,12 @@ document.addEventListener('click', e => {
     if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, () => {}); else done();
     return;
   }
-  if (e.target.closest('[data-print]')) window.print();
+  const pd = e.target.closest('[data-print-doc]');
+  if (pd) { printDoc(pd.dataset.printDoc); return; }
+  if (e.target.closest('[data-print]')) {   // header Print: the open page's document
+    const bar = document.querySelector('.tab.on .doc-acts');
+    if (bar) printDoc(bar.dataset.doc); else window.print();
+  }
 });
 show(location.hash.slice(1) || 'home');
 })();
