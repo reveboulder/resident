@@ -166,6 +166,7 @@ function show(id, focus) {
   if (!ids.includes(id)) id = 'home';
   tabs.forEach(t => t.classList.toggle('on', t.id === 'tab-' + id));
   document.querySelectorAll('.tab-btn').forEach(b => { if (b.dataset.tab === id) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else b.removeAttribute('aria-current'); });
+  document.body.classList.toggle('on-home', id === 'home');
   const t = document.getElementById('tab-' + id);
   document.title = (t.dataset.title ? t.dataset.title + ' — ' : '') + 'REVE Boulder Resident Guide';
   if (id === 'door' && typeof DoorMap !== 'undefined') DoorMap.start();
@@ -195,10 +196,7 @@ document.addEventListener('click', e => {
   }
   const pd = e.target.closest('[data-print-doc]');
   if (pd) { printDoc(pd.dataset.printDoc); return; }
-  if (e.target.closest('[data-print]')) {   // header Print: the open page's document
-    const bar = document.querySelector('.tab.on .doc-acts');
-    if (bar) printDoc(bar.dataset.doc); else window.print();
-  }
+
 });
 show(location.hash.slice(1) || 'home');
 })();

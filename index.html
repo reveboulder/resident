@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <link rel="stylesheet" href="door.css?v=1">
 </head>
 <body>
@@ -51,9 +51,8 @@
 </svg>
 
 <header class="site-top"><div class="in">
-  <img class="mark" src="icons/r-mark.png" alt="REVE" width="38" height="38">
-  <h1>REVE Boulder Resident Guide<small>Everything you need, all in one place</small></h1>
-  <button type="button" class="print" data-print title="Print this page's document"><svg class="i"><use href="#i-print"/></svg><span>Print</span></button>
+  <a class="home-link" href="#home" aria-label="Resident Guide home"><img class="mark" src="icons/r-mark.png" alt="" width="38" height="38">
+  <h1>REVE Boulder Resident Guide<small>Everything you need, all in one place</small></h1></a>
 </div></header>
 <nav class="tabs" aria-label="Sections"><div class="in">
   <a class="tab-btn" data-tab="home" href="#home"><svg class="i"><use href="#i-home"/></svg>Home</a>
@@ -125,7 +124,7 @@
     <div class="card contact"><div class="grow"><h3>Boulder Police</h3><p>Non-emergency line &amp; noise complaints</p></div><a class="big-tel" href="tel:+13034413333">(303) 441-3333</a></div>
     <div class="g2">
       <div class="card"><p class="kicker">Bundle</p><h3>Package &amp; Delivery Issues</h3><p><a href="mailto:notifications@bundlemanage.com">notifications@bundlemanage.com</a></p></div>
-      <div class="card"><p class="kicker">Quantum Fiber</p><h3>Internet Tech Support</h3><p><a class="big-tel" style="font-size:20px" href="tel:+18332506306">(833) 250-6306</a></p><p>or chat online at <a href="https://www.quantumfiber.com/support" target="_blank" rel="noopener">Quantum&rsquo;s website</a></p></div>
+      <div class="card"><p class="kicker">Quantum Fiber</p><h3>Internet Tech Support</h3><p><a class="big-tel" style="font-size:20px" href="tel:+18332506306">(833) 250-6306</a></p><p>or chat online at <a href="https://www.quantumfiber.com" target="_blank" rel="noopener">Quantum&rsquo;s website</a></p></div>
     </div>
   </div>
 </section>
@@ -350,7 +349,7 @@
       <p><a href="tel:+17209874639">720.987.4639</a> &middot; <a href="mailto:jon.martinez@lumen.com">jon.martinez@lumen.com</a></p>
       <div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="code"><small>Referral ID</small><b>407306</b><button type="button" data-copy="407306">Copy</button></span></div></div>
   </div>
-  <div class="dark contact" style="margin-top:12px"><span class="tile" style="background:#3a3431;color:#fff"><svg class="i"><use href="#i-phone"/></svg></span><div class="grow"><p class="kicker">Internet tech support</p><h3 style="margin:0">Call or chat with Quantum Fiber</h3></div><div class="right"><a class="big-tel" style="color:#fff" href="tel:+18332506306">(833) 250-6306</a><a href="https://www.quantumfiber.com/support" target="_blank" rel="noopener" style="color:#f6b08f">Chat online</a></div></div>
+  <div class="dark contact" style="margin-top:12px"><span class="tile" style="background:#3a3431;color:#fff"><svg class="i"><use href="#i-phone"/></svg></span><div class="grow"><p class="kicker">Internet tech support</p><h3 style="margin:0">Call or chat with Quantum Fiber</h3></div><div class="right"><a class="big-tel" style="color:#fff" href="tel:+18332506306">(833) 250-6306</a><a href="https://www.quantumfiber.com" target="_blank" rel="noopener" style="color:#f6b08f">Chat online</a></div></div>
   <details class="fine" style="margin-top:14px"><summary>Service details</summary>
     <p>Although Quantum Fiber service usually means a 100% fiber-optic network to your location, in limited circumstances Quantum Fiber may use other technologies with a non-fiber connection from a certain point (usually the curb) to provide the advertised download speeds. Speeds vary, particularly over Wi-Fi; download/upload speeds are via a wired connection and aren&rsquo;t guaranteed. Limited availability; service in select locations only. Quantum Fiber may change, cancel, or substitute offers and services, or vary them by service area, without notice. Additional restrictions may apply. See QuantumFiber.com/legal. &copy;2025 Q Fiber, LLC. Quantum, Quantum Fiber and Quantum Fiber Internet are trademarks of Quantum Wireless LLC, used under license to Q Fiber, LLC.</p>
   </details>
@@ -375,7 +374,7 @@
   </div>
 
   <div class="sec">RTD EcoPass &middot; MyRide mobile setup</div>
-  <p class="brandline">With the <b>Boulder Chamber</b>: your EcoPass covers RTD buses and trains.</p>
+  <p class="brandline">Offered with the <b>Boulder Chamber</b>. Set up your free EcoPass in the RTD MyRide app.</p>
   <div class="card hot row" style="flex-wrap:wrap"><span class="num">1</span><div class="grow"><p class="kicker">Part 1 &middot; Request your pass</p><h3>Open the pass request</h3><p>Under <b>&ldquo;Property Name,&rdquo;</b> select <b>Reve</b>, then fill in the rest of the form with your information.</p></div><a class="btn" href="https://airtable.com/appCNF8mG6MIOdlBw/pagdgJLWyzTHqDXhK/form" target="_blank" rel="noopener">Request pass <svg class="i"><use href="#i-ext"/></svg></a></div>
   <p class="kicker" style="margin:16px 0 8px">Part 2 &middot; Set up the MyRide app</p>
   <div class="g2">
@@ -437,6 +436,6 @@
 </main>
 
 <footer class="site"><img src="icons/r-mark.png" alt="" width="18" height="18"><span>REVE Boulder &middot; Leasing Office <a href="tel:+13035303046">(303) 530-3046</a> &middot; <a href="mailto:reve@northcoastliving.com">reve@northcoastliving.com</a></span></footer>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
