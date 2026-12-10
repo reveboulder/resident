@@ -16,23 +16,19 @@ function decode(code) {
     return { n: String(o.n || '').slice(0, 40), u: String(o.u || '').slice(0, 8), f: +o.f || 0, p: Array.isArray(o.p) ? o.p.filter(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) : null };
   } catch (e) { return null; }
 }
-// The code stays in this tab's address (#page&k=CODE), so each tab keeps its
-// own resident through refreshes and the address bar is the shareable link.
-// The last one opened is also remembered on this device, for opening the
-// site without a code (e.g. from the home-screen icon).
+// The code lives only in this tab's address (#page&k=CODE): each tab keeps
+// its own resident through refreshes, and the address bar is the shareable
+// link. Nothing is saved on the device, so the plain site (…/resident/ or
+// #home) never shows anyone's name. (Removes the copy older versions saved.)
+try { localStorage.removeItem(STORE); } catch (e) {}
 let me = null, code = '';
 const m = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/);
-if (m && (me = decode(m[1]))) {
-  code = m[1];
-  try { localStorage.setItem(STORE, code); } catch (e) {}
-} else {
-  try { const c = localStorage.getItem(STORE); if (c && (me = decode(c))) code = c; } catch (e) {}
-}
+if (m && (me = decode(m[1]))) code = m[1];
 const tabOf = h => { const t = String(h || '').replace(/^#/, '').split('&')[0]; return /^k=/.test(t) ? '' : t; };
 function keep() { if (code && !/[#&]k=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#' + (tabOf(location.hash) || 'home') + '&k=' + code); }
 if (code) keep();
 else if (m) history.replaceState(null, '', location.pathname + location.search + '#home');
-function clear() { code = ''; try { localStorage.removeItem(STORE); } catch (e) {} location.replace(location.pathname + location.search + '#home'); location.reload(); }
+function clear() { code = ''; location.replace(location.pathname + location.search + '#home'); location.reload(); }
 return me ? Object.assign(me, { clear, keep, tabOf }) : { tabOf, keep() {}, none: true };
 })();
 const ME = ME_.none ? null : ME_;
@@ -282,7 +278,7 @@ if (ME) {
   if (me) {
     me.hidden = false;
     me.querySelector('[data-me-text]').innerHTML = ME.u ? 'Your apartment, <b>' + esc(ME.u) + '</b>, is highlighted on the <a href="#door">Door Access</a> map.' : 'This guide was shared with you by the REVE leasing office.';
-    me.querySelector('[data-me-clear]').addEventListener('click', () => { if (confirm('Remove the personal greeting from this device?')) ME.clear(); });
+    me.querySelector('[data-me-clear]').addEventListener('click', () => { if (confirm('Open the Resident Guide without the personal greeting?')) ME.clear(); });
   }
   const leg = document.querySelector('#tab-door .legend .me-leg');
   if (leg && ME.u) leg.hidden = false;
