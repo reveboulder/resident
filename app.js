@@ -1,9 +1,10 @@
 /* Personal link: REVE Office (Residents › Resident link) opens this site as
-   …/resident/#k=CODE. The code carries the resident's first name, unit, floor
-   and the unit's outline on the site map, lightly scrambled with RES_LINK_KEY
-   (the same key as in REVE Office). Nothing personal is stored in this repo,
-   and browsers never send the part after # to the server. It's kept on this
-   device so it stays while moving between tabs; "Not you?" clears it. */
+   …/resident/#k=CODE. The code carries the resident's first name, unit,
+   floor, the unit's outline on the site map and its details, lightly
+   scrambled with RES_LINK_KEY (the same key as in REVE Office). Nothing
+   personal is stored in this repo or on the device, and browsers never send
+   the part after # to the server. See README: links already sent must keep
+   working. */
 const ME_ = (function () {
 'use strict';
 const RES_LINK_KEY = 'reve-resident-v1', STORE = 'reve-resident-me';
@@ -32,11 +33,10 @@ const tabOf = h => { const t = String(h || '').replace(/^#/, '').split('&')[0]; 
 function keep() { if (code && !/[#&]k=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#' + (tabOf(location.hash) || 'home') + '&k=' + code); }
 if (code) keep();
 else if (m) history.replaceState(null, '', location.pathname + location.search + '#home');
-function clear() { code = ''; location.replace(location.pathname + location.search + '#home'); location.reload(); }
 // A short id for this link (not the name), for the resident's own
 // checkmarks on this device.
 let h = 2166136261; for (const c of code) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-return me ? Object.assign(me, { clear, keep, tabOf, key: (h >>> 0).toString(36) }) : { tabOf, keep() {}, none: true };
+return me ? Object.assign(me, { keep, tabOf, key: (h >>> 0).toString(36) }) : { tabOf, keep() {}, none: true };
 })();
 const ME = ME_.none ? null : ME_;
 const tabOf = ME_.tabOf;
@@ -355,12 +355,6 @@ if (ME) {
   if (hero) hero.classList.add('me-pill');
   renderRequirements();
   renderApartment();
-  const me = document.getElementById('meBar');
-  if (me) {
-    me.hidden = false;
-    me.querySelector('[data-me-text]').innerHTML = ME.u ? 'Your apartment, <b>' + esc(ME.u) + '</b>, is highlighted on the <a href="#door">Door Access</a> map.' : 'This guide was shared with you by the REVE leasing office.';
-    me.querySelector('[data-me-clear]').addEventListener('click', () => { if (confirm('Open the Resident Guide without the personal greeting?')) ME.clear(); });
-  }
   const leg = document.querySelector('#tab-door .legend .me-leg');
   if (leg && ME.u) leg.hidden = false;
   const dn = document.getElementById('doorMe');

@@ -198,9 +198,6 @@ footer.site img { width: 18px; height: 18px; object-fit: contain; }
 }
 
 /* Personal link (from REVE Office): greeting bar and "your home" on the map */
-.me-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: -8px 0 18px; padding: 10px 16px; background: var(--accent-soft); border-radius: 12px; font-size: 14.5px; }
-.me-bar[hidden] { display: none; }
-.me-clear { border: 0; background: none; color: var(--accent-dark); font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: underline; padding: 2px 0; }
 .door-me { margin: -4px 0 12px; padding: 9px 14px; background: var(--accent-soft); border-radius: 10px; font-size: 14px; }
 .door-me[hidden] { display: none; }
 #tab-door .door-map .legend .me-leg[hidden] { display: none; }
