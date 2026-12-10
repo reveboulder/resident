@@ -1,3 +1,34 @@
+/* Personal link: REVE Office (Residents › Resident link) opens this site as
+   …/resident/#k=CODE. The code carries the resident's first name, unit, floor
+   and the unit's outline on the site map, lightly scrambled with RES_LINK_KEY
+   (the same key as in REVE Office). Nothing personal is stored in this repo,
+   and browsers never send the part after # to the server. It's kept on this
+   device so it stays while moving between tabs; "Not you?" clears it. */
+const ME = (function () {
+'use strict';
+const RES_LINK_KEY = 'reve-resident-v1', STORE = 'reve-resident-me';
+function decode(code) {
+  try {
+    const bin = atob(code.replace(/-/g, '+').replace(/_/g, '/')), key = new TextEncoder().encode(RES_LINK_KEY);
+    const bytes = Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ key[i % key.length]);
+    const o = JSON.parse(new TextDecoder().decode(bytes));
+    if (!o || o.v !== 1) return null;
+    return { n: String(o.n || '').slice(0, 40), u: String(o.u || '').slice(0, 8), f: +o.f || 0, p: Array.isArray(o.p) ? o.p.filter(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) : null };
+  } catch (e) { return null; }
+}
+let me = null;
+const m = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/);
+if (m) {
+  me = decode(m[1]);
+  if (me) { try { localStorage.setItem(STORE, m[1]); } catch (e) {} }
+  history.replaceState(null, '', location.pathname + location.search + '#home');
+} else {
+  try { const c = localStorage.getItem(STORE); if (c) me = decode(c); } catch (e) {}
+}
+function clear() { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); }
+return me ? Object.assign(me, { clear }) : null;
+})();
+
 /* Door Access tab: the Door Devices map, read live from the Door Devices site
    (reveboulder.github.io/doordevices — data.json, photos.json and photos/), so
    updates there show here too. Adapted from that site's site.js. */
@@ -31,9 +62,43 @@ async function load() {
   const st = document.createElement('style'); st.textContent = DATA.mapCss || ''; document.head.appendChild(st);
   byId = Object.fromEntries(DATA.devices.map(d => [d.id, d]));
   lvName = Object.fromEntries(DATA.levels.map(l => [l.id, l.name]));
-  level = DATA.levels[0].id;
+  level = myLevel() || DATA.levels[0].id;
   $('upd').textContent = DATA.updated;
   render();
+}
+
+/* ---------- your home (personal link) ---------- */
+const ORD = ['', '1st', '2nd', '3rd', '4th'];
+// Floors 1 and 2 are on the map; a 3rd/4th-floor home is shown on the 2nd
+// floor (the same footprint), labelled with its own floor.
+function myLevel() {
+  if (!ME || !ME.u || !DATA) return '';
+  const has = id => DATA.levels.some(l => l.id === id);
+  if (ME.f === 1 && has('1')) return '1';
+  if (ME.f >= 2 && has('2')) return '2';
+  const l = DATA.levels.find(l => l.svg.includes('data-unit="' + ME.u + '"'));
+  return l ? l.id : '';
+}
+function markMine() {
+  if (!ME || !ME.u || level !== myLevel()) return;
+  const svg = $('map').querySelector('svg'); if (!svg) return;
+  const g = svg.querySelector('[data-unit="' + CSS.escape(ME.u) + '"]');
+  const onMap = g && (ME.f === 0 || ME.f === +level);
+  let pts = null;
+  if (onMap) {
+    g.classList.add('my-unit');
+    const pg = g.querySelector('polygon');
+    if (pg) pts = pg.getAttribute('points').trim().split(/\s+/).map(q => q.split(',').map(Number));
+  } else if (ME.p && ME.p.length > 2) {
+    pts = ME.p;
+    svg.insertAdjacentHTML('beforeend', '<g class="my-unit my-unit-ov"><polygon points="' + pts.map(q => q.join(',')).join(' ') + '"></polygon></g>');
+  }
+  if (!pts) return;
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, top = Math.min(...ys);
+  const label = 'Your home' + (onMap ? '' : ' · Apt ' + ME.u + (ORD[ME.f] ? ' (' + ORD[ME.f] + ' floor)' : ''));
+  const w = label.length * 6.6 + 16, y = Math.max(160, top - 30);
+  svg.insertAdjacentHTML('beforeend', '<g class="my-tag" aria-hidden="true"><rect x="' + (cx - w / 2) + '" y="' + y + '" width="' + w + '" height="20" rx="10"></rect><path d="M' + (cx - 5) + ',' + (y + 20) + ' L' + cx + ',' + (y + 26) + ' L' + (cx + 5) + ',' + (y + 20) + 'Z"></path><text x="' + cx + '" y="' + (y + 14) + '">' + esc(label) + '</text></g>');
 }
 
 /* ---------- map, list, search ---------- */
@@ -49,6 +114,7 @@ function render() {
     if (query) g.classList.add(matches(d) ? 'match' : 'dim');
     g.insertAdjacentHTML('beforeend', '<title>' + esc(d.name) + '</title>');
   });
+  markMine();
   if ($('mapStage').classList.contains('fit')) fitSize();
   const hits = DATA.devices.filter(matches);
   $('note').innerHTML = query ? hits.length + ' match' + (hits.length === 1 ? '' : 'es') + DATA.levels.filter(l => l.id !== level && hits.some(d => d.level === l.id)).map(l => ' · <button type="button" class="chip" data-lv="' + l.id + '">' + hits.filter(d => d.level === l.id).length + ' on ' + esc(l.name) + '</button>').join('') : '';
@@ -160,6 +226,7 @@ return { start, close: closeView };
 /* REVE Boulder — Resident Guide: tabs (shareable #links), print, copy codes. */
 (function () {
 'use strict';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tabs = [...document.querySelectorAll('.tab')];
 const ids = tabs.map(t => t.id.replace(/^tab-/, ''));
 function show(id, focus) {
@@ -198,5 +265,20 @@ document.addEventListener('click', e => {
   if (pd) { printDoc(pd.dataset.printDoc); return; }
 
 });
+// Personal link: "Hello, NAME" and where their home is.
+if (ME) {
+  const hero = document.querySelector('#tab-home .hero .pill');
+  if (hero && ME.n) hero.innerHTML = '<p class="eyebrow">Welcome home' + (ME.u ? ' &middot; Apt ' + esc(ME.u) : '') + '</p><h2>Hello, ' + esc(ME.n) + '</h2>';
+  const me = document.getElementById('meBar');
+  if (me) {
+    me.hidden = false;
+    me.querySelector('[data-me-text]').innerHTML = ME.u ? 'Your apartment, <b>' + esc(ME.u) + '</b>, is highlighted on the <a href="#door">Door Access</a> map.' : 'This guide was shared with you by the REVE leasing office.';
+    me.querySelector('[data-me-clear]').addEventListener('click', () => { if (confirm('Remove the personal greeting from this device?')) ME.clear(); });
+  }
+  const leg = document.querySelector('#tab-door .legend .me-leg');
+  if (leg && ME.u) leg.hidden = false;
+  const dn = document.getElementById('doorMe');
+  if (dn && ME.u) { dn.hidden = false; dn.innerHTML = 'Your home, <b>Apt ' + esc(ME.u) + '</b>, is highlighted in orange' + (ME.f >= 3 ? ' (shown over the 2nd floor; it\'s on the ' + (['', '', '', '3rd', '4th'][ME.f]) + ' floor, same spot)' : '') + '.'; }
+}
 show(location.hash.slice(1) || 'home');
 })();

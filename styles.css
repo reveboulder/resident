@@ -195,3 +195,19 @@ footer.site img { width: 18px; height: 18px; object-fit: contain; }
   .card, .dark, .soft, .qt { break-inside: avoid; }
   a { text-decoration: none; }
 }
+
+/* Personal link (from REVE Office): greeting bar and "your home" on the map */
+.me-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: -8px 0 18px; padding: 10px 16px; background: var(--accent-soft); border-radius: 12px; font-size: 14.5px; }
+.me-bar[hidden] { display: none; }
+.me-clear { border: 0; background: none; color: var(--accent-dark); font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: underline; padding: 2px 0; }
+.door-me { margin: -4px 0 12px; padding: 9px 14px; background: var(--accent-soft); border-radius: 10px; font-size: 14px; }
+.door-me[hidden] { display: none; }
+#tab-door .door-map .legend .me-leg[hidden] { display: none; }
+#tab-door .door-map .legend i.me { border-radius: 3px; background: var(--accent); border-color: var(--accent-dark); border-width: 1.5px; box-shadow: none; }
+#tab-door .door-map .my-unit polygon { fill: var(--accent) !important; stroke: var(--accent-dark) !important; stroke-width: 2.5 !important; }
+#tab-door .door-map .my-unit text { fill: #fff !important; font-weight: 800 !important; }
+#tab-door .door-map .my-unit-ov polygon { fill-opacity: .55; stroke-dasharray: 5 3; }
+#tab-door .door-map .my-unit-ov { pointer-events: none; }
+#tab-door .door-map .my-tag { pointer-events: none; }
+#tab-door .door-map .my-tag rect, #tab-door .door-map .my-tag path { fill: var(--dark); }
+#tab-door .door-map .my-tag text { fill: #fff; font: 700 11.5px var(--sans); text-anchor: middle; }

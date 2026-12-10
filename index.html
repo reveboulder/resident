@@ -72,6 +72,7 @@
     <div class="pill"><p class="eyebrow">Welcome home</p><h2>Resident Guide</h2></div>
     <img class="mark" src="icons/r-mark.png" alt="" width="70" height="70">
   </div>
+  <div class="me-bar noprint" id="meBar" hidden><span data-me-text></span><button type="button" class="me-clear" data-me-clear>Not you?</button></div>
   <div class="doc-acts noprint" data-doc="docs/REVE-Resident-Guide.pdf"><span class="doc-name"><svg class="i"><use href="#i-doc"/></svg>Resident Guide (all documents) <small>PDF</small></span>
     <a class="icon-btn" href="docs/REVE-Resident-Guide.pdf" download title="Download Resident Guide (all documents) (PDF)" aria-label="Download PDF"><svg class="i"><use href="#i-download"/></svg><span>Download</span></a>
     <button type="button" class="icon-btn" data-print-doc="docs/REVE-Resident-Guide.pdf" title="Print Resident Guide (all documents)" aria-label="Print"><svg class="i"><use href="#i-print"/></svg><span>Print</span></button></div>
@@ -139,13 +140,14 @@
     <a class="icon-btn" href="docs/REVE-How-to-Use-DOOR.pdf" download title="Download How to Use DOOR (PDF)" aria-label="Download PDF"><svg class="i"><use href="#i-download"/></svg><span>Download</span></a>
     <button type="button" class="icon-btn" data-print-doc="docs/REVE-How-to-Use-DOOR.pdf" title="Print How to Use DOOR" aria-label="Print"><svg class="i"><use href="#i-print"/></svg><span>Print</span></button></div>
   <div class="sec">Where the door readers are</div>
+  <p class="door-me noprint" id="doorMe" hidden></p>
   <div class="door-map">
     <div class="bar"><input type="search" id="q" placeholder="Search devices (e.g. mailroom, garage, B1)" aria-label="Search devices"><div id="note"></div></div>
     <div class="layout">
       <div class="map-stage" id="mapStage">
         <div class="ov">
           <div class="floors" id="floors" role="group" aria-label="Floor"></div>
-          <div class="legend"><span><i></i>Door device</span><span><i class="ph"></i>Has photos</span></div>
+          <div class="legend"><span><i></i>Door device</span><span><i class="ph"></i>Has photos</span><span class="me-leg" hidden><i class="me"></i>Your home</span></div>
         </div>
         <button type="button" class="center-btn" id="centerBtn" aria-label="Center the map" title="Center the map: fit the whole floor on screen" data-tip="Center the map: fits the whole floor on your screen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/></svg></button>
         <div class="map" id="map"><div class="na">Loading the map&hellip;</div></div>
