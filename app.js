@@ -13,7 +13,11 @@ function decode(code) {
     const bytes = Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ key[i % key.length]);
     const o = JSON.parse(new TextDecoder().decode(bytes));
     if (!o || o.v !== 1) return null;
-    return { n: String(o.n || '').slice(0, 40), u: String(o.u || '').slice(0, 8), f: +o.f || 0, p: Array.isArray(o.p) ? o.p.filter(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) : null };
+    const str = (v, n) => v == null ? '' : String(v).slice(0, n || 60);
+    return { n: str(o.n, 40), u: str(o.u, 8), f: +o.f || 0, p: Array.isArray(o.p) ? o.p.filter(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) : null,
+      a: str(o.a), mb: str(o.mb, 10), sq: str(o.sq, 10), fp: str(o.fp, 12), bb: str(o.bb, 12), vw: str(o.vw, 30), bl: str(o.bl, 20),
+      im: /^[A-Za-z0-9-]{1,40}$/.test(o.im || '') ? o.im : '', mi: /^\d{4}-\d{2}-\d{2}$/.test(o.mi || '') ? o.mi : '',
+      at: /^\d{4}-\d{2}-\d{2}$/.test(o.at || '') ? o.at : '', rq: Array.isArray(o.rq) ? o.rq.filter(x => ['lease', 'ins', 'pay'].includes(x)) : [] };
   } catch (e) { return null; }
 }
 // The code lives only in this tab's address (#page&k=CODE): each tab keeps
@@ -270,10 +274,49 @@ document.addEventListener('click', e => {
   if (pd) { printDoc(pd.dataset.printDoc); return; }
 
 });
-// Personal link: "Hello, NAME" and where their home is.
+// Personal link: "Hello, NAME", their address and mailbox, move-in
+// requirements still open, My Apartment, and where their home is.
+const FLOOR_PLAN_BASE = window.FLOOR_PLAN_BASE || '../tour/floorplans/';
+const fmtDate = iso => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
+const fullAddress = () => ME && ME.a ? ME.a + (ME.u ? ', Apt ' + ME.u : '') + ', Boulder, CO 80301' : '';
+function todayIso() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const REQS = {
+  lease: { t: 'Sign your lease', d: 'Your lease is sent by email from Blue Moon. All parties sign and return it before move-in.' },
+  ins: { t: 'Proof of renter\u2019s insurance', d: 'At least $100,000 personal liability, with R\u00caVE Boulder listed as \u201cAdditional Interest\u201d (PO Box 115009, Carrollton, TX 75011). Send the proof to the leasing office.',
+    links: () => [['Email the leasing office', 'mailto:reve@northcoastliving.com?subject=' + encodeURIComponent('Renter\u2019s insurance' + (ME.u ? ' - Apt ' + ME.u : ''))], ['Get a policy (RealCoverage)', 'https://www.realcoverage.com/', true]] },
+  pay: { t: 'Pay your move-in balance', d: 'Pay online with Bilt, or bring a cashier\u2019s check or money order to the office.', links: () => [['Go to Payments', '#payments']] }
+};
+function renderRequirements() {
+  const box = document.getElementById('reqFlag');
+  if (!box || !ME || !ME.rq || !ME.rq.length) return;
+  if (ME.mi && todayIso() > ME.mi) return;   // only before move-in
+  box.hidden = false;
+  box.innerHTML = '<div class="req-head"><svg class="i"><use href="#i-sos"/></svg><span><b>Requirements before move-in' + (ME.mi ? ' (' + esc(fmtDate(ME.mi)) + ')' : '') + ':</b> ' + ME.rq.map(k => esc(REQS[k].t)).join(' &middot; ') + '</span></div>'
+    + '<ul class="req-list">' + ME.rq.map(k => { const r = REQS[k], L = r.links ? r.links() : [];
+      return '<li><b>' + esc(r.t) + '</b><span>' + esc(r.d) + '</span>' + (L.length ? '<span class="req-links">' + L.map(([t, h, ext]) => '<a class="btn small" href="' + esc(h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(t) + (ext ? ' <svg class="i"><use href="#i-ext"/></svg>' : ' &rarr;') + '</a>').join('') + '</span>' : '') + '</li>'; }).join('') + '</ul>'
+    + (ME.at ? '<p class="req-asof">As of ' + esc(fmtDate(ME.at)) + '. Already done? Thank you &mdash; the leasing office will update it.</p>' : '');
+}
+function renderApartment() {
+  const box = document.getElementById('aptBody');
+  if (!box || !ME || !ME.u) return;
+  const ord = ['', '1st', '2nd', '3rd', '4th'][ME.f] || '';
+  const rows = [['Address', fullAddress()], ['Mailbox', ME.mb ? '#' + ME.mb : ''], ['Floor plan', ME.fp], ['Bed / Bath', ME.bb ? ME.bb.replace(/\s*\/\s*/, ' bed / ') + ' bath' : ''], ['Size', ME.sq ? Number(ME.sq).toLocaleString('en-US') + ' sq ft' : ''], ['Floor', [ord && ord + ' floor', ME.bl].filter(Boolean).join(' \u00b7 ')], ['View', ME.vw], ['Move-in', ME.mi ? fmtDate(ME.mi) : '']].filter(r => r[1]);
+  const img = ME.im ? FLOOR_PLAN_BASE + encodeURIComponent(ME.im) + '.jpg' : '';
+  box.innerHTML = '<div class="apt-grid"><div class="card apt-info"><p class="kicker">Apartment ' + esc(ME.u) + '</p><dl>' + rows.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>'
+    + '<a class="btn small" href="#door">See it on the Door Access map &rarr;</a></div>'
+    + (img ? '<figure class="card apt-plan"><a href="' + esc(img) + '" target="_blank" rel="noopener" title="Open the floor plan full size"><img src="' + esc(img) + '" alt="Floor plan ' + esc(ME.fp || '') + ' for apartment ' + esc(ME.u) + '" onerror="this.closest(\'figure\').classList.add(\'none\')"></a><figcaption>Floor plan ' + esc(ME.fp || '') + ' &middot; <a href="' + esc(img) + '" target="_blank" rel="noopener">Open full size</a> &middot; <a href="' + esc(img) + '" download="REVE-Apt-' + esc(ME.u) + '-floor-plan.jpg">Download</a></figcaption><p class="na">The floor plan image isn\u2019t available right now. Ask the leasing office for a copy.</p></figure>'
+      : '<div class="card apt-plan"><p class="na">Ask the leasing office for a copy of your floor plan.</p></div>') + '</div>';
+  document.getElementById('aptGeneric').hidden = true;
+  const pill = document.querySelector('#tab-apartment .hero .pill');
+  if (pill) pill.innerHTML = '<p class="eyebrow">Your home at R&Ecirc;VE</p><h2>Apartment ' + esc(ME.u) + '</h2>';
+}
 if (ME) {
   const hero = document.querySelector('#tab-home .hero .pill');
-  if (hero && ME.n) hero.innerHTML = '<p class="eyebrow">Welcome home' + (ME.u ? ' &middot; Apt ' + esc(ME.u) : '') + '</p><h2>Hello, ' + esc(ME.n) + '</h2>';
+  if (hero && ME.n) hero.innerHTML = '<div class="pill-l"><p class="eyebrow">Welcome home' + (ME.u ? ' &middot; Apt ' + esc(ME.u) : '') + '</p><h2>Hello, ' + esc(ME.n) + '</h2></div>'
+    + (ME.a || ME.mb ? '<div class="pill-r">' + (ME.a ? '<span class="addr">' + esc(ME.a) + (ME.u ? ', Apt ' + esc(ME.u) : '') + '<br>Boulder, CO 80301</span>' : '') + (ME.mb ? '<span class="mbox">Mailbox #' + esc(ME.mb) + '</span>' : '') + '</div>' : '');
+  if (hero) hero.classList.add('me-pill');
+  renderRequirements();
+  renderApartment();
   const me = document.getElementById('meBar');
   if (me) {
     me.hidden = false;

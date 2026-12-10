@@ -116,7 +116,7 @@ details.fine summary { cursor: pointer; font-weight: 700; }
 
 /* Home tiles */
 .welcome { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; align-items: stretch; }
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .qt { display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; text-decoration: none; color: var(--ink); transition: transform .12s, border-color .12s; }
 .qt:hover { transform: translateY(-2px); border-color: #e2b9a2; }
 .qt b { font-size: 16px; }
@@ -158,9 +158,10 @@ details.fine summary { cursor: pointer; font-weight: 700; }
 footer.site { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 12.5px; color: var(--soft); padding: 6px 16px 30px; }
 footer.site img { width: 18px; height: 18px; object-fit: contain; }
 
-/* Page tabs: two equal rows of four */
-.tabs .in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+/* Page tabs: two equal rows of five */
+.tabs .in { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
 .tab-btn { justify-content: center; min-width: 0; }
+@media (max-width: 980px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 820px) {
   .g3, .tiles { grid-template-columns: 1fr 1fr; }
   .welcome, .net-hero { grid-template-columns: 1fr; }
@@ -211,3 +212,38 @@ footer.site img { width: 18px; height: 18px; object-fit: contain; }
 #tab-door .door-map .my-tag { pointer-events: none; }
 #tab-door .door-map .my-tag rect, #tab-door .door-map .my-tag path { fill: var(--dark); }
 #tab-door .door-map .my-tag text { fill: #fff; font: 700 11.5px var(--sans); text-anchor: middle; }
+
+/* Hello banner: name on the left, address and mailbox on the right */
+.pill.me-pill { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
+.pill-r { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 4px; font-size: 14.5px; line-height: 1.35; }
+.pill-r .addr { color: var(--ink); font-weight: 600; }
+.pill-r .mbox { color: var(--accent-dark); font-weight: 800; letter-spacing: .02em; }
+@media (max-width: 600px) { .pill-r { align-items: flex-start; text-align: left; font-size: 13.5px; } }
+
+/* Move-in requirements flag (under the Hello banner) */
+.req-flag { margin: -8px 0 14px; border: 2px solid #e0a100; background: #fff7dc; border-radius: 14px; padding: 12px 16px; }
+.req-flag[hidden] { display: none; }
+.req-head { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; }
+.req-head .i { color: #b77f00; flex: none; margin-top: 2px; }
+.req-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.req-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; background: #fff; border: 1px solid #f0dca0; border-radius: 10px; padding: 9px 12px; }
+.req-list li > b { flex: 0 0 auto; }
+.req-list li > span:not(.req-links) { flex: 1 1 260px; color: var(--soft); font-size: 13.5px; }
+.req-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.req-links .btn { font-size: 13px; padding: 6px 12px; }
+.req-asof { margin: 8px 0 0; font-size: 12.5px; color: var(--soft); }
+
+/* My Apartment */
+.apt-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px; align-items: start; }
+.apt-info dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 10px 0 16px; }
+.apt-info dt { color: var(--soft); font-size: 13.5px; }
+.apt-info dd { margin: 0; font-weight: 600; }
+.apt-plan { margin: 0; }
+.apt-plan img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
+.apt-plan figcaption { margin-top: 8px; font-size: 13px; color: var(--soft); }
+.apt-plan .na { display: none; color: var(--soft); }
+.apt-plan.none img, .apt-plan.none figcaption { display: none; }
+.apt-plan.none .na, div.apt-plan .na { display: block; }
+#aptGeneric[hidden] { display: none; }
+@media (max-width: 820px) { .apt-grid { grid-template-columns: 1fr; } }
+.btn.small { padding: 7px 14px; font-size: 13.5px; }
