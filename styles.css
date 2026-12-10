@@ -247,3 +247,19 @@ footer.site img { width: 18px; height: 18px; object-fit: contain; }
 #aptGeneric[hidden] { display: none; }
 @media (max-width: 820px) { .apt-grid { grid-template-columns: 1fr; } }
 .btn.small { padding: 7px 14px; font-size: 13.5px; }
+
+.req-head > span { flex: 1; }
+.req-hide { border: 0; background: none; color: var(--accent-dark); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 13px; }
+.req-check { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; }
+.req-check input { width: 20px; height: 20px; accent-color: var(--good); flex: none; cursor: pointer; }
+.req-check input:disabled { cursor: default; }
+.req-list li.done { background: #f1f8f3; border-color: #cfe6d6; }
+.req-list li.done .req-check b { color: var(--good); }
+.req-list li > .req-d { flex: 1 1 260px; color: var(--soft); font-size: 13.5px; }
+.req-flag.complete { border-color: #9fd0b0; background: #f1f8f3; }
+.req-flag.complete .req-head .i { color: var(--good); }
+.req-flag.collapsed { padding: 0; border-width: 1.5px; }
+.req-mini { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 9px 14px; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left; }
+.req-mini .i { color: var(--good); flex: none; }
+.req-mini span:first-of-type { flex: 1; }
+.req-show { color: var(--accent-dark); font-weight: 700; font-size: 13px; text-decoration: underline; }

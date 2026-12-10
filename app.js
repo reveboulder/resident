@@ -33,7 +33,10 @@ function keep() { if (code && !/[#&]k=/.test(location.hash)) history.replaceStat
 if (code) keep();
 else if (m) history.replaceState(null, '', location.pathname + location.search + '#home');
 function clear() { code = ''; location.replace(location.pathname + location.search + '#home'); location.reload(); }
-return me ? Object.assign(me, { clear, keep, tabOf }) : { tabOf, keep() {}, none: true };
+// A short id for this link (not the name), for the resident's own
+// checkmarks on this device.
+let h = 2166136261; for (const c of code) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+return me ? Object.assign(me, { clear, keep, tabOf, key: (h >>> 0).toString(36) }) : { tabOf, keep() {}, none: true };
 })();
 const ME = ME_.none ? null : ME_;
 const tabOf = ME_.tabOf;
@@ -276,7 +279,7 @@ document.addEventListener('click', e => {
 });
 // Personal link: "Hello, NAME", their address and mailbox, move-in
 // requirements still open, My Apartment, and where their home is.
-const FLOOR_PLAN_BASE = window.FLOOR_PLAN_BASE || '../tour/floorplans/';
+const FLOOR_PLAN_BASE = window.FLOOR_PLAN_BASE || 'floorplans/';
 const fmtDate = iso => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
 const fullAddress = () => ME && ME.a ? ME.a + (ME.u ? ', Apt ' + ME.u : '') + ', Boulder, CO 80301' : '';
 function todayIso() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -286,16 +289,51 @@ const REQS = {
     links: () => [['Email the leasing office', 'mailto:reve@northcoastliving.com?subject=' + encodeURIComponent('Renter\u2019s insurance' + (ME.u ? ' - Apt ' + ME.u : ''))], ['Get a policy (RealCoverage)', 'https://www.realcoverage.com/', true]] },
   pay: { t: 'Pay your move-in balance', d: 'Pay online with Bilt, or bring a cashier\u2019s check or money order to the office.', links: () => [['Go to Payments', '#payments']] }
 };
+/* Move-in requirements. The link says which were still open on the day it
+   was made (ME.rq; ME.at = that day). The resident checks off the rest
+   themselves (saved on their device only), since the link never changes.
+   All three done: a small "complete" card that opens when tapped. After
+   the move-in date: gone. */
+const REQ_KEYS = ['lease', 'ins', 'pay'], REQ_STORE = 'reve-req-';
+let reqOpen = null;
+function reqMine() { try { return JSON.parse(localStorage.getItem(REQ_STORE + ME.key) || '{}') || {}; } catch (e) { return {}; } }
+function reqSave(v) { try { localStorage.setItem(REQ_STORE + ME.key, JSON.stringify(v)); } catch (e) {} }
 function renderRequirements() {
   const box = document.getElementById('reqFlag');
-  if (!box || !ME || !ME.rq || !ME.rq.length) return;
-  if (ME.mi && todayIso() > ME.mi) return;   // only before move-in
+  if (!box || !ME || !ME.at) return;
+  if (ME.mi && todayIso() > ME.mi) { box.hidden = true; box.innerHTML = ''; return; }   // only before move-in
+  const mine = reqMine(), office = k => !ME.rq.includes(k), done = k => office(k) || !!mine[k];
+  const left = REQ_KEYS.filter(k => !done(k)), allDone = !left.length;
+  if (reqOpen === null) reqOpen = !allDone;
   box.hidden = false;
-  box.innerHTML = '<div class="req-head"><svg class="i"><use href="#i-sos"/></svg><span><b>Requirements before move-in' + (ME.mi ? ' (' + esc(fmtDate(ME.mi)) + ')' : '') + ':</b> ' + ME.rq.map(k => esc(REQS[k].t)).join(' &middot; ') + '</span></div>'
-    + '<ul class="req-list">' + ME.rq.map(k => { const r = REQS[k], L = r.links ? r.links() : [];
-      return '<li><b>' + esc(r.t) + '</b><span>' + esc(r.d) + '</span>' + (L.length ? '<span class="req-links">' + L.map(([t, h, ext]) => '<a class="btn small" href="' + esc(h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(t) + (ext ? ' <svg class="i"><use href="#i-ext"/></svg>' : ' &rarr;') + '</a>').join('') + '</span>' : '') + '</li>'; }).join('') + '</ul>'
-    + (ME.at ? '<p class="req-asof">As of ' + esc(fmtDate(ME.at)) + '. Already done? Thank you &mdash; the leasing office will update it.</p>' : '');
+  box.classList.toggle('complete', allDone);
+  box.classList.toggle('collapsed', !reqOpen);
+  const when = ME.mi ? ' (' + esc(fmtDate(ME.mi)) + ')' : '';
+  if (!reqOpen) {
+    box.innerHTML = '<button type="button" class="req-mini" data-req-toggle aria-expanded="false"><svg class="i"><use href="#i-check"/></svg><span><b>Move-in requirements complete</b>' + when + '</span><span class="req-show">Show</span></button>';
+    return;
+  }
+  box.innerHTML = '<div class="req-head"><svg class="i"><use href="#' + (allDone ? 'i-check' : 'i-sos') + '"/></svg><span>' + (allDone ? '<b>Move-in requirements complete' + when + '</b>'
+      : '<b>Requirements before move-in' + when + ':</b> ' + left.map(k => esc(REQS[k].t)).join(' &middot; ')) + '</span>'
+      + (allDone ? '<button type="button" class="req-hide" data-req-toggle aria-expanded="true">Hide</button>' : '') + '</div>'
+    + '<ul class="req-list">' + REQ_KEYS.map(k => { const r = REQS[k], L = !done(k) && r.links ? r.links() : [];
+      return '<li class="' + (done(k) ? 'done' : '') + '"><label class="req-check"><input type="checkbox" data-req="' + k + '"' + (done(k) ? ' checked' : '') + (office(k) ? ' disabled' : '') + '><b>' + esc(r.t) + '</b></label>'
+        + '<span class="req-d">' + (office(k) ? 'Confirmed by the leasing office.' : esc(r.d)) + '</span>'
+        + (L.length ? '<span class="req-links">' + L.map(([t, h, ext]) => '<a class="btn small" href="' + esc(h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(t) + (ext ? ' <svg class="i"><use href="#i-ext"/></svg>' : ' &rarr;') + '</a>').join('') + '</span>' : '') + '</li>'; }).join('') + '</ul>'
+    + '<p class="req-asof">' + (allDone ? 'All set for move-in.' : 'Check off each item when it&rsquo;s done (saved on this device).') + ' Status from the leasing office as of ' + esc(fmtDate(ME.at)) + '.</p>';
 }
+document.addEventListener('change', e => {
+  const cb = e.target.closest('#reqFlag [data-req]');
+  if (!cb || !ME) return;
+  const mine = reqMine(); mine[cb.dataset.req] = cb.checked; reqSave(mine);
+  const allDone = REQ_KEYS.every(k => !ME.rq.includes(k) || mine[k]);
+  if (allDone) reqOpen = false;
+  renderRequirements();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#reqFlag [data-req-toggle]')) return;
+  reqOpen = !reqOpen; renderRequirements();
+});
 function renderApartment() {
   const box = document.getElementById('aptBody');
   if (!box || !ME || !ME.u) return;

@@ -34,3 +34,22 @@ links (Bundle property code, BCycle promo code, Quantum referral, RTD form,
 PetScreening, maintenance request) are in plain text there.
 
 The site asks search engines not to list it; anyone with the link can open it.
+
+## Personal links (keep them working)
+
+REVE Office (Residents › Resident link, and the Check In email's "Resident
+Information Website") sends residents a link like `…/resident/#k=CODE`.
+Residents usually get it once and keep using it for their whole lease, so:
+
+- Never change `RES_LINK_KEY` (here and in REVE Office) or the way codes are
+  decoded. New details may be added to the code; old fields must keep their
+  meaning, and the site must still work when a field is missing.
+- The code holds the first name, unit, floor, the unit's outline on the site
+  map, address, mailbox, floor plan details, move-in date and the move-in
+  requirements still open on the day the link was made. Nothing personal is
+  stored in this repo or on the plain site.
+- Move-in requirements: the resident checks off the rest on their device
+  (saved under an anonymous id); when all three are done the panel shrinks to
+  a "complete" card, and it's gone after the move-in date.
+- Floor plan images are kept here in `floorplans/` (copied from REVE Office),
+  so My Apartment doesn't depend on the office site's files.
