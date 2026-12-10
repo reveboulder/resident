@@ -4,7 +4,7 @@
    (the same key as in REVE Office). Nothing personal is stored in this repo,
    and browsers never send the part after # to the server. It's kept on this
    device so it stays while moving between tabs; "Not you?" clears it. */
-const ME = (function () {
+const ME_ = (function () {
 'use strict';
 const RES_LINK_KEY = 'reve-resident-v1', STORE = 'reve-resident-me';
 function decode(code) {
@@ -16,18 +16,27 @@ function decode(code) {
     return { n: String(o.n || '').slice(0, 40), u: String(o.u || '').slice(0, 8), f: +o.f || 0, p: Array.isArray(o.p) ? o.p.filter(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) : null };
   } catch (e) { return null; }
 }
-let me = null;
+// The code stays in this tab's address (#page&k=CODE), so each tab keeps its
+// own resident through refreshes and the address bar is the shareable link.
+// The last one opened is also remembered on this device, for opening the
+// site without a code (e.g. from the home-screen icon).
+let me = null, code = '';
 const m = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/);
-if (m) {
-  me = decode(m[1]);
-  if (me) { try { localStorage.setItem(STORE, m[1]); } catch (e) {} }
-  history.replaceState(null, '', location.pathname + location.search + '#home');
+if (m && (me = decode(m[1]))) {
+  code = m[1];
+  try { localStorage.setItem(STORE, code); } catch (e) {}
 } else {
-  try { const c = localStorage.getItem(STORE); if (c) me = decode(c); } catch (e) {}
+  try { const c = localStorage.getItem(STORE); if (c && (me = decode(c))) code = c; } catch (e) {}
 }
-function clear() { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); }
-return me ? Object.assign(me, { clear }) : null;
+const tabOf = h => { const t = String(h || '').replace(/^#/, '').split('&')[0]; return /^k=/.test(t) ? '' : t; };
+function keep() { if (code && !/[#&]k=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#' + (tabOf(location.hash) || 'home') + '&k=' + code); }
+if (code) keep();
+else if (m) history.replaceState(null, '', location.pathname + location.search + '#home');
+function clear() { code = ''; try { localStorage.removeItem(STORE); } catch (e) {} location.replace(location.pathname + location.search + '#home'); location.reload(); }
+return me ? Object.assign(me, { clear, keep, tabOf }) : { tabOf, keep() {}, none: true };
 })();
+const ME = ME_.none ? null : ME_;
+const tabOf = ME_.tabOf;
 
 /* Door Access tab: the Door Devices map, read live from the Door Devices site
    (reveboulder.github.io/doordevices — data.json, photos.json and photos/), so
@@ -253,7 +262,7 @@ function printDoc(src) {
   f.src = src;
   document.body.appendChild(f);
 }
-window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
+window.addEventListener('hashchange', () => { ME_.keep(); show(tabOf(location.hash), true); });
 document.addEventListener('click', e => {
   const cp = e.target.closest('[data-copy]');
   if (cp) {
@@ -280,5 +289,5 @@ if (ME) {
   const dn = document.getElementById('doorMe');
   if (dn && ME.u) { dn.hidden = false; dn.innerHTML = 'Your home, <b>Apt ' + esc(ME.u) + '</b>, is highlighted in orange' + (ME.f >= 3 ? ' (shown over the 2nd floor; it\'s on the ' + (['', '', '', '3rd', '4th'][ME.f]) + ' floor, same spot)' : '') + '.'; }
 }
-show(location.hash.slice(1) || 'home');
+show(tabOf(location.hash) || 'home');
 })();
